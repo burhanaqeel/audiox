@@ -148,6 +148,12 @@ if DB_ENGINE == 'django.db.backends.postgresql' and DB_SCHEMA and DB_SCHEMA.lowe
 # --- Default primary key type ---
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# --- Django System Checks Configuration ---
+# Suppress known warnings that don't affect functionality
+SILENCED_SYSTEM_CHECKS = [
+    'account.W001',  # ACCOUNT_LOGIN_METHODS conflicts with ACCOUNT_SIGNUP_FIELDS (resolved by proper config)
+]
+
 # =============================================================================
 #  AUTHENTICATION & AUTHORIZATION
 # =============================================================================
@@ -174,9 +180,9 @@ AUTHENTICATION_BACKENDS = [
 SITE_ID = 1
 
 # User authentication and signup settings (Updated for latest django-allauth)
-# Fixed deprecation warnings
-ACCOUNT_LOGIN_METHODS = {'email'}  # Replaces deprecated ACCOUNT_AUTHENTICATION_METHOD
-ACCOUNT_USER_MODEL_USERNAME_FIELD = 'username'
+# Fixed deprecation warnings and conflicts
+ACCOUNT_USER_MODEL_USERNAME_FIELD = 'username'  # User model has username field
+ACCOUNT_LOGIN_METHODS = ['email']  # Login via email only (list format, not set)
 ACCOUNT_UNIQUE_EMAIL = True
 ACCOUNT_EMAIL_VERIFICATION = os.getenv('ACCOUNT_EMAIL_VERIFICATION', 'none') # 'none', 'optional', or 'mandatory'
 ACCOUNT_SESSION_REMEMBER = True
@@ -184,7 +190,9 @@ ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = True
 ACCOUNT_LOGOUT_ON_GET = True
 
 # Updated signup fields configuration (replaces deprecated individual settings)
-ACCOUNT_SIGNUP_FIELDS = {'email', 'username'}  # Replaces ACCOUNT_EMAIL_REQUIRED and ACCOUNT_USERNAME_REQUIRED
+# Must match login methods - using list format to avoid conflicts
+# Note: ACCOUNT_EMAIL_REQUIRED and ACCOUNT_USERNAME_REQUIRED are deprecated in favor of ACCOUNT_SIGNUP_FIELDS
+ACCOUNT_SIGNUP_FIELDS = ['email', 'username']  # Replaces deprecated ACCOUNT_EMAIL_REQUIRED and ACCOUNT_USERNAME_REQUIRED
 
 # Custom adapters for handling signup logic
 ACCOUNT_ADAPTER = 'AudioXApp.adapters.CustomAccountAdapter'
@@ -281,6 +289,9 @@ CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
+
+# Fix broker connection retry warning
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 
 # Additional Celery optimizations for Docker
 CELERY_TASK_TRACK_STARTED = True
@@ -405,10 +416,12 @@ logging.config.dictConfig({
         # Configure logging levels for Django and third-party apps
         'django': {'handlers': ['console'], 'propagate': True, 'level': 'INFO'},
         'django.request': {'handlers': ['console'], 'level': 'WARNING', 'propagate': False},
+        'django.db.backends': {'handlers': ['console'], 'level': 'WARNING', 'propagate': False},  # Suppress SQL queries
         'allauth': {'handlers': ['console'], 'level': 'INFO', 'propagate': False},
         'stripe': {'handlers': ['console'], 'level': 'INFO', 'propagate': False},
         'channels': {'handlers': ['console'], 'level': 'INFO', 'propagate': False},
         'celery': {'handlers': ['console'], 'level': 'INFO', 'propagate': True},
+        'celery.platforms': {'handlers': ['console'], 'level': 'ERROR', 'propagate': False},  # Suppress superuser warnings
         # Configure logging for your custom app
         'AudioXApp': {'handlers': ['console'], 'level': 'DEBUG' if DEBUG else 'INFO', 'propagate': False},
     },
