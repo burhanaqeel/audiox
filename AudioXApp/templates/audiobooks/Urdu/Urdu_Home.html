@@ -14,29 +14,22 @@
     
     <!-- Hero Section -->
     <section class="relative min-h-screen flex items-center justify-center overflow-hidden">
-        <!-- Background Video -->
-        <video autoplay muted loop playsinline class="absolute inset-0 w-full h-full object-cover">
+        <video autoplay muted loop playsinline class="absolute inset-0 w-full h-full object-cover z-0">
             <source src="{% static 'img/urdu_home/hero-section.mp4' %}" type="video/mp4">
         </video>
+        <div class="absolute inset-0 bg-black bg-opacity-60 z-[1]"></div>
         
-        <!-- Video Overlay - Fixed Implementation -->
-        <div class="absolute inset-0 bg-black bg-opacity-60"></div>
-        
-        <!-- Content -->
         <div class="relative z-10 max-w-6xl mx-auto px-6 text-center">
-            <!-- Main Heading -->
             <h1 class="text-6xl md:text-8xl lg:text-9xl font-black text-white mb-8 leading-tight">
                 <span class="block">آڈیو کتابوں کی</span>
                 <span class="block text-red-600">دنیا</span>
                 <span class="block text-4xl md:text-6xl lg:text-7xl">آپ کی منتظر ہے</span>
             </h1>
             
-            <!-- Subtitle -->
             <p class="text-xl md:text-2xl text-white mb-12 max-w-4xl mx-auto">
                 دلکش کہانیاں دریافت کریں، جو فن کے ماہرین نے بیان کی ہیں
             </p>
             
-            <!-- CTA Buttons -->
             <div class="flex flex-col sm:flex-row gap-6 justify-center items-center mb-16">
                 <a href="{% url 'AudioXApp:subscribe' %}" 
                    class="px-12 py-4 bg-red-600 hover:bg-red-700 text-white font-bold text-xl rounded-lg transition-colors duration-300">
@@ -51,7 +44,6 @@
                 </a>
             </div>
             
-            <!-- Genre Tags -->
             <div class="flex flex-wrap justify-center gap-4 max-w-5xl mx-auto">
                 <a href="{% url 'AudioXApp:urdu_genre_novel_afsana' %}" class="px-6 py-2 bg-white text-[#091e65] rounded-full font-medium hover:bg-gray-100 transition-colors">ناول و افسانہ</a>
                 <a href="{% url 'AudioXApp:urdu_genre_shayari' %}" class="px-6 py-2 bg-white text-[#091e65] rounded-full font-medium hover:bg-gray-100 transition-colors">شاعری</a>
@@ -64,209 +56,215 @@
         </div>
     </section>
 
-    <!-- Featured Creator Content -->
-    <section class="py-16 bg-white">
+    <!-- Featured Creator Content - always shown -->
+    <section class="py-20 bg-white">
         <div class="max-w-7xl mx-auto px-6">
-            <!-- Section Header -->
-            <div class="text-center mb-12">
-                <div class="w-16 h-16 bg-[#091e65] rounded-full flex items-center justify-center mx-auto mb-6">
-                    <i class="fas fa-star text-white text-2xl"></i>
-                </div>
-                <h2 class="text-4xl md:text-5xl font-black text-[#091e65] mb-4">
+            <div class="text-center mb-16">
+                <h2 class="text-5xl md:text-6xl font-black text-[#091e65] mb-4">
                     منتخب <span class="text-red-600">تخلیقات</span>
                 </h2>
-                <p class="text-xl text-gray-700 max-w-3xl mx-auto">
+                <p class="text-xl text-gray-600 max-w-2xl mx-auto">
                     ہمارے باصلاحیت تخلیق کاروں کی جانب سے منتخب آڈیو کتابیں
                 </p>
-                <div class="w-24 h-1 bg-[#091e65] mx-auto mt-6"></div>
             </div>
 
             {% if creator_audiobooks %}
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-                    {% for book in creator_audiobooks %}
-                        <div class="bg-white border-2 border-gray-200 rounded-lg overflow-hidden hover:border-[#091e65] transition-colors duration-300">
-                            <div class="relative h-64">
-                                {% if book.cover_image %}
-                                    <img src="{{ book.cover_image.url }}" 
-                                         alt="{{ book.title }}" 
-                                         class="w-full h-full object-cover"
-                                         onerror="this.src='https://via.placeholder.com/300x400/091e65/white?text=آڈیو+ایکس'">
-                                {% else %}
-                                    <div class="w-full h-full bg-[#091e65] flex items-center justify-center">
-                                        <div class="text-center text-white">
-                                            <i class="fas fa-book text-4xl mb-2"></i>
-                                            <p class="text-sm font-medium">آڈیو ایکس</p>
-                                        </div>
-                                    </div>
-                                {% endif %}
-                                
-                                <a href="{% url 'AudioXApp:audiobook_detail' audiobook_slug=book.slug %}" 
-                                   class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity duration-300">
-                                    <div class="bg-white text-[#091e65] rounded-full p-4">
-                                        <i class="fas fa-play text-xl"></i>
-                                    </div>
-                                </a>
-
-                                {% if book.is_paid %}
-                                    <span class="absolute top-4 right-4 bg-[#091e65] text-white px-3 py-1 rounded-full text-sm font-bold">
-                                        قیمت: {{ book.price|floatformat:2 }}
-                                    </span>
-                                {% else %}
-                                    <span class="absolute top-4 right-4 bg-red-600 text-white px-3 py-1 rounded-full text-sm font-bold">
-                                        مفت
-                                    </span>
-                                {% endif %}
-                            </div>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+                {% for book in creator_audiobooks %}
+                    <a href="{% url 'AudioXApp:audiobook_detail' audiobook_slug=book.slug %}" class="group">
+                        <div class="relative aspect-[3/4] mb-3 overflow-hidden">
+                            {% if book.cover_image %}
+                                <img src="{{ book.cover_image.url }}" 
+                                     alt="{{ book.title }}" 
+                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                     onerror="this.src='{% static 'img/default_book_cover.png' %}'">
+                            {% else %}
+                                <div class="w-full h-full bg-[#091e65] flex items-center justify-center">
+                                    <i class="fas fa-book text-white text-4xl"></i>
+                                </div>
+                            {% endif %}
                             
-                            <div class="p-6">
-                                <h3 class="text-lg font-bold text-gray-900 mb-2">
-                                    {{ book.title }}
-                                </h3>
-                                <p class="text-red-600 font-semibold mb-4 text-sm">بذریعہ آڈیو ایکس</p>
-                                
-                                <div class="flex items-center justify-between">
-                                    <div class="flex items-center space-x-1" dir="ltr">
-                                        {% with rating=book.average_rating %}
-                                            {% if rating and rating > 0 %}
-                                                {% for i in "12345" %}
-                                                    {% if forloop.counter <= rating %}
-                                                        <i class="fas fa-star text-yellow-400 text-sm"></i>
-                                                    {% else %}
-                                                        <i class="far fa-star text-gray-300 text-sm"></i>
-                                                    {% endif %}
-                                                {% endfor %}
-                                                <span class="text-sm text-gray-600 ml-2">{{ rating|floatformat:1 }}</span>
-                                            {% else %}
-                                                <span class="text-sm text-gray-400">ابھی کوئی درجہ بندی نہیں</span>
-                                            {% endif %}
-                                        {% endwith %}
-                                    </div>
-                                    
-                                    <div class="flex items-center text-gray-500 text-sm">
-                                        <i class="fas fa-eye mr-1"></i>
-                                        <span dir="ltr">{{ book.total_views|intcomma|default:"0" }}</span>
-                                    </div>
+                            <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 flex items-center justify-center transition-all duration-300">
+                                <div class="bg-white text-[#091e65] rounded-full p-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                    <i class="fas fa-play text-lg"></i>
                                 </div>
                             </div>
+
+                            {% if book.is_paid %}
+                                <span class="absolute top-3 right-3 bg-[#091e65] text-white px-2 py-1 text-xs font-bold">
+                                    قیمت: {{ book.price|floatformat:2 }}
+                                </span>
+                            {% else %}
+                                <span class="absolute top-3 right-3 bg-red-600 text-white px-2 py-1 text-xs font-bold">
+                                    مفت
+                                </span>
+                            {% endif %}
                         </div>
-                    {% endfor %}
-                </div>
+                        
+                        <h3 class="text-sm font-bold text-gray-900 mb-1 line-clamp-2 group-hover:text-[#091e65] transition-colors">
+                            {{ book.title }}
+                        </h3>
+                        <p class="text-xs text-red-600 font-semibold mb-2">بذریعہ {{ book.creator.creator_name|default:"آڈیو ایکس" }}</p>
+                        
+                        <div class="flex items-center justify-between text-xs">
+                            <div class="flex items-center space-x-1" dir="ltr">
+                                {% with rating=book.average_rating %}
+                                    {% if rating and rating > 0 %}
+                                        {% for i in "12345" %}
+                                            {% if forloop.counter <= rating %}
+                                                <i class="fas fa-star text-yellow-400"></i>
+                                            {% else %}
+                                                <i class="far fa-star text-gray-300"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                        <span class="text-gray-600 ml-1">{{ rating|floatformat:1 }}</span>
+                                    {% else %}
+                                        <span class="text-gray-400">ابھی کوئی درجہ بندی نہیں</span>
+                                    {% endif %}
+                                {% endwith %}
+                            </div>
+                            <span class="text-gray-500" dir="ltr">
+                                <i class="fas fa-eye mr-1"></i>{{ book.total_views|intcomma|default:"0" }}
+                            </span>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
             {% else %}
-                <div class="text-center py-16">
-                    <div class="bg-gray-100 rounded-lg p-12 max-w-2xl mx-auto">
-                        <div class="w-20 h-20 bg-[#091e65] rounded-full flex items-center justify-center mx-auto mb-6">
-                            <i class="fas fa-microphone text-white text-2xl"></i>
-                        </div>
-                        <h3 class="text-2xl font-bold text-gray-700 mb-4">ابھی کوئی تخلیقی مواد نہیں</h3>
-                        <p class="text-gray-600">ہمارے تخلیق کار شاندار مواد پر کام کر رہے ہیں۔ جلد واپس آئیں!</p>
-                    </div>
+            <div class="text-center py-16 max-w-2xl mx-auto">
+                <div class="w-20 h-20 bg-[#091e65] flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-microphone text-white text-2xl"></i>
                 </div>
+                <h3 class="text-2xl font-bold text-gray-700 mb-4">ابھی کوئی تخلیقی مواد نہیں</h3>
+                <p class="text-gray-600">ہمارے تخلیق کار شاندار مواد پر کام کر رہے ہیں۔ جلد واپس آئیں!</p>
+            </div>
             {% endif %}
         </div>
     </section>
 
     <!-- Public Archives Section -->
-    <section class="py-16 bg-gray-100">
+    <section class="py-20 bg-gray-50">
         <div class="max-w-7xl mx-auto px-6">
-            <div class="text-center mb-12">
-                <div class="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <i class="fas fa-archive text-white text-2xl"></i>
-                </div>
-                <h2 class="text-4xl md:text-5xl font-black text-[#091e65] mb-4">
+            <div class="text-center mb-16">
+                <h2 class="text-5xl md:text-6xl font-black text-[#091e65] mb-4">
                     عوامی <span class="text-red-600">آرکائیوز</span>
                 </h2>
-                <p class="text-xl text-gray-700 max-w-3xl mx-auto">
+                <p class="text-xl text-gray-600 max-w-2xl mx-auto">
                     عوامی آرکائیوز اور ادبی کلاسیکس کا منتخب مجموعہ
                 </p>
-                <div class="w-24 h-1 bg-red-600 mx-auto mt-6"></div>
             </div>
 
-            {% if audiobooks_list %}
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-                    {% for book in audiobooks_list %}
-                        <div class="bg-white border-2 border-gray-200 rounded-lg overflow-hidden hover:border-red-600 transition-colors duration-300">
-                            <div class="relative h-64">
-                                <img src="{{ book.cover_image|default:'https://via.placeholder.com/300x400/091e65/white?text=آڈیو+ایکس' }}" 
-                                     alt="{{ book.title }}" 
-                                     class="w-full h-full object-cover"
-                                     onerror="this.src='https://via.placeholder.com/300x400/091e65/white?text=آڈیو+ایکس'">
-                                
-                                <a href="{% url 'AudioXApp:audiobook_detail' audiobook_slug=book.slug %}" 
-                                   class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity duration-300">
-                                    <div class="bg-white text-[#091e65] rounded-full p-4">
-                                        <i class="fas fa-play text-xl"></i>
-                                    </div>
-                                </a>
-
-                                {# Removed price/free label as per request for non-creator content #}
-                            </div>
+            {% if cache_loading %}
+                <div id="loading-archives-section">
+                    <div class="text-center mb-12">
+                        <div class="inline-flex items-center space-x-3 bg-[#091e65] text-white px-6 py-3 rounded-full mb-4">
+                            <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                            <span class="font-semibold">مواد لوڈ ہو رہا ہے</span>
+                        </div>
+                        <p class="text-gray-600 text-sm">ہم آپ کے لیے تازہ ترین آڈیو کتابیں لا رہے ہیں...</p>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+                        {% for i in "1234567890" %}
+                        <div class="animate-pulse">
+                            <div class="aspect-[3/4] bg-gray-300 mb-3"></div>
+                            <div class="h-4 bg-gray-300 rounded mb-2"></div>
+                            <div class="h-3 bg-gray-200 rounded w-2/3 mb-2"></div>
+                            <div class="h-3 bg-gray-200 rounded w-1/2"></div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% elif audiobooks_list %}
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+                {% for book in audiobooks_list %}
+                    <a href="{% url 'AudioXApp:audiobook_detail' audiobook_slug=book.slug %}" class="group">
+                        <div class="relative aspect-[3/4] mb-3 overflow-hidden">
+                            <img src="{{ book.cover_image|default:'/static/img/default_book_cover.png' }}" 
+                                 alt="{{ book.title }}" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                 onerror="this.src='{% static 'img/default_book_cover.png' %}'">
                             
-                            <div class="p-6">
-                                <h3 class="text-lg font-bold text-gray-900 mb-2">
-                                    {{ book.title }}
-                                </h3>
-                                <p class="text-red-600 font-semibold mb-4 text-sm">بذریعہ آڈیو ایکس</p>
-                                
-                                <div class="flex items-center justify-between">
-                                    <div class="flex items-center space-x-1" dir="ltr">
-                                        {% with rating=book.average_rating %}
-                                            {% if rating and rating > 0 %}
-                                                {% for i in "12345" %}
-                                                    {% if forloop.counter <= rating %}
-                                                        <i class="fas fa-star text-yellow-400 text-sm"></i>
-                                                    {% else %}
-                                                        <i class="far fa-star text-gray-300 text-sm"></i>
-                                                    {% endif %}
-                                                {% endfor %}
-                                                <span class="text-sm text-gray-600 ml-2">{{ rating|floatformat:1 }}</span>
-                                            {% else %}
-                                                <span class="text-sm text-gray-400">ابھی کوئی درجہ بندی نہیں</span>
-                                            {% endif %}
-                                        {% endwith %}
-                                    </div>
-                                    
-                                    <div class="flex items-center text-gray-500 text-sm">
-                                        <i class="fas fa-eye mr-1"></i>
-                                        <span dir="ltr">{{ book.total_views|intcomma|default:"0" }}</span>
-                                    </div>
+                            <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 flex items-center justify-center transition-all duration-300">
+                                <div class="bg-white text-[#091e65] rounded-full p-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                    <i class="fas fa-play text-lg"></i>
                                 </div>
                             </div>
                         </div>
-                    {% endfor %}
-                </div>
-            {% else %}
-                <div class="text-center py-16">
-                    <div class="bg-white rounded-lg p-12 max-w-2xl mx-auto">
-                        <div class="w-20 h-20 bg-red-600 rounded-full flex items-center justify-center mx-auto mb-6">
-                            <i class="fas fa-book-open text-white text-2xl"></i>
+                        
+                        <h3 class="text-sm font-bold text-gray-900 mb-1 line-clamp-2 group-hover:text-[#091e65] transition-colors">
+                            {{ book.title }}
+                        </h3>
+                        <p class="text-xs text-red-600 font-semibold mb-2">بذریعہ آڈیو ایکس</p>
+                        
+                        <div class="flex items-center justify-between text-xs">
+                            <div class="flex items-center space-x-1" dir="ltr">
+                                {% with rating=book.average_rating %}
+                                    {% if rating and rating > 0 %}
+                                        {% for i in "12345" %}
+                                            {% if forloop.counter <= rating %}
+                                                <i class="fas fa-star text-yellow-400"></i>
+                                            {% else %}
+                                                <i class="far fa-star text-gray-300"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                        <span class="text-gray-600 ml-1">{{ rating|floatformat:1 }}</span>
+                                    {% else %}
+                                        <span class="text-gray-400">ابھی کوئی درجہ بندی نہیں</span>
+                                    {% endif %}
+                                {% endwith %}
+                            </div>
+                            <span class="text-gray-500" dir="ltr">
+                                <i class="fas fa-eye mr-1"></i>{{ book.total_views|intcomma|default:"0" }}
+                            </span>
                         </div>
-                        <h3 class="text-2xl font-bold text-gray-700 mb-4">مواد لوڈ ہو رہا ہے</h3>
-                        <p class="text-gray-600">ہم آپ کے لیے تازہ ترین آڈیو کتابیں لا رہے ہیں...</p>
+                    </a>
+                {% endfor %}
+            </div>
+            {% else %}
+                <div class="text-center py-16 max-w-2xl mx-auto">
+                    <div class="w-20 h-20 bg-red-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-book-open text-white text-2xl"></i>
                     </div>
+                    <h3 class="text-2xl font-bold text-gray-700 mb-4">کوئی آڈیو کتابیں دستیاب نہیں</h3>
+                    <p class="text-gray-600 mb-6">ہم اپنی لائبریری اپڈیٹ کر رہے ہیں۔ براہ کرم جلد دوبارہ چیک کریں۔</p>
+                    <button onclick="location.reload()" class="px-6 py-2 bg-[#091e65] text-white rounded-lg hover:bg-blue-900 transition-colors">
+                        <i class="fas fa-sync-alt ml-2"></i>صفحہ ریفریش کریں
+                    </button>
                 </div>
             {% endif %}
         </div>
     </section>
 
-    {% if not audiobooks_list and not creator_audiobooks and not error_message %}
-        <section class="py-16 bg-white">
-            <div class="max-w-4xl mx-auto px-6 text-center">
-                <div class="bg-gray-100 rounded-lg p-12">
-                    <div class="w-20 h-20 bg-[#091e65] rounded-full flex items-center justify-center mx-auto mb-6">
-                        <i class="fas fa-book-open text-white text-2xl"></i>
-                    </div>
-                    <h3 class="text-3xl font-bold text-gray-700 mb-4">کوئی اردو آڈیو کتابیں نہیں ملیں</h3>
-                    <p class="text-xl text-gray-600">ہمیں فی الحال اس زبان میں کوئی آڈیو کتابیں نہیں مل سکیں۔ براہ کرم بعد میں دوبارہ چیک کریں یا دیگر زبانیں دریافت کریں!</p>
-                </div>
+    {% if not cache_loading and not audiobooks_list and not creator_audiobooks and not error_message %}
+    <section class="py-20 bg-white">
+        <div class="max-w-2xl mx-auto px-6 text-center">
+            <div class="w-20 h-20 bg-[#091e65] flex items-center justify-center mx-auto mb-6">
+                <i class="fas fa-book-open text-white text-2xl"></i>
             </div>
-        </section>
+            <h3 class="text-3xl font-bold text-gray-700 mb-4">کوئی اردو آڈیو کتابیں نہیں ملیں</h3>
+            <p class="text-xl text-gray-600">ہمیں فی الحال اس زبان میں کوئی آڈیو کتابیں نہیں مل سکیں۔ براہ کرم بعد میں دوبارہ چیک کریں یا دیگر زبانیں دریافت کریں!</p>
+        </div>
+    </section>
     {% endif %}
 </div>
-
+{% if cache_loading %}
 <script>
-// Player functions placeholder
-function togglePlayPause() { /* Implementation */ }
-function cyclePlaybackSpeed() { /* Implementation */ }
-function closePlayer() { /* Implementation */ }
+(function() {
+    var checkCount = 0, maxChecks = 60, checkInterval = 500, el = document.getElementById('loading-archives-section');
+    if (!el) return;
+    function check() {
+        if (checkCount >= maxChecks) {
+            el.innerHTML = '<div class="py-20"><div class="max-w-2xl mx-auto px-6 text-center"><div class="w-20 h-20 bg-yellow-500 rounded-full flex items-center justify-center mx-auto mb-6"><i class="fas fa-clock text-white text-2xl"></i></div><h3 class="text-2xl font-bold text-gray-700 mb-4">توقع سے زیادہ وقت لگ رہا ہے</h3><p class="text-gray-600 mb-6">مواد ابھی لوڈ ہو رہا ہے۔ ایک لمحے میں صفحہ ریفریش کریں۔</p><button onclick="location.reload()" class="px-6 py-2 bg-[#091e65] text-white rounded-lg hover:bg-blue-900"><i class="fas fa-sync-alt ml-2"></i>صفحہ ریفریش کریں</button></div></div>';
+            return;
+        }
+        checkCount++;
+        fetch('{% url "AudioXApp:check_cache_status" %}').then(function(r){ return r.json(); }).then(function(d) {
+            if (d.cache_populated && d.total_audiobooks > 0) { el.innerHTML = '<div class="py-20 text-center"><div class="w-20 h-20 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-6 animate-bounce"><i class="fas fa-check text-white text-2xl"></i></div><h3 class="text-2xl font-bold text-gray-700 mb-4">مواد لوڈ ہو گیا!</h3><p class="text-gray-600">صفحہ ریفریش ہو رہا ہے...</p></div>'; setTimeout(function(){ location.reload(); }, 1500); }
+            else { setTimeout(check, checkInterval); }
+        }).catch(function(){ setTimeout(check, checkInterval); });
+    }
+    setTimeout(check, 1000);
+})();
 </script>
+{% endif %}
 {% endblock %}

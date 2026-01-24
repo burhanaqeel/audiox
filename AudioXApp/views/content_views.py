@@ -12,6 +12,7 @@ import os
 import re
 import time
 import logging
+import threading
 from urllib.parse import urlparse, quote  # Ensure 'quote' is imported
 from decimal import Decimal
 from collections import defaultdict
@@ -64,9 +65,52 @@ LANGUAGE_GENRE_MAPPING = {
 
 CACHE_KEY = 'librivox_archive_audiobooks_data_v7'
 CACHE_DURATION = 6 * 60 * 60  # 6 hours
+CACHE_FETCH_LOCK_KEY = f'{CACHE_KEY}:fetch_lock'
+CACHE_FETCH_LOCK_TIMEOUT = 180  # 3 min; fetch can take ~2 min
 FREE_PREVIEW_CHAPTERS = getattr(settings, 'FREE_PREVIEW_CHAPTERS_COUNT', 1)
 DEFAULT_COVER_IMAGE = static('img/default_book_cover.png')
-CHAPTER_UNLOCK_COST = 50 # NEW: Define chapter unlock cost
+CHAPTER_UNLOCK_COST = 50
+
+
+# ==========================================
+# AUDIOBOOK CACHE ACCESS
+# ==========================================
+
+def get_audiobook_cache():
+    """Return cached audiobook data. None if not yet populated."""
+    return cache.get(CACHE_KEY)
+
+
+def ensure_background_fetch_started():
+    """
+    If cache is empty, start at most one background fetch (Redis lock).
+    Request returns immediately; no blocking.
+    """
+    if cache.get(CACHE_KEY):
+        logger.debug('Cache already populated, skipping background fetch')
+        return
+    if not cache.add(CACHE_FETCH_LOCK_KEY, '1', timeout=CACHE_FETCH_LOCK_TIMEOUT):
+        logger.info('Background fetch already in progress (lock exists), skipping')
+        return  # another worker/thread is already fetching
+    def _run():
+        try:
+            logger.info('Background fetch thread started, calling fetch_audiobooks_data()')
+            result = fetch_audiobooks_data()
+            if result:
+                total = (len(result.get('librivox_audiobooks', [])) + 
+                        sum(len(books) for books in result.get('archive_genre_audiobooks', {}).values()) +
+                        sum(len(books) for books in result.get('archive_language_audiobooks', {}).values()))
+                logger.info('Background fetch completed successfully: %d total audiobooks cached', total)
+            else:
+                logger.warning('Background fetch completed but returned None')
+        except Exception as e:
+            logger.error('Background audiobook fetch failed: %s', e, exc_info=True)
+        finally:
+            cache.delete(CACHE_FETCH_LOCK_KEY)
+            logger.debug('Background fetch lock released')
+    t = threading.Thread(target=_run, daemon=True)
+    t.start()
+    logger.info('Started background audiobook fetch thread (lock acquired)')
 
 
 # ==========================================
@@ -586,20 +630,25 @@ def fetch_audiobooks_data():
             except Exception as e:
                 logger.error(f"Error processing manual item '{item_id}' for language '{lang_key}': {e}", exc_info=True)
 
-    # Cache the results
+    # Cache the results - always cache the structure, even if empty
     combined_data = {
         "librivox_audiobooks": librivox_audiobooks,
         "archive_genre_audiobooks": archive_genre_audiobooks,
         "archive_language_audiobooks": archive_language_audiobooks
     }
 
-    if fetch_successful:
-        logger.info(f"CACHE SET: Storing fetched data in cache (key: {CACHE_KEY}, duration: {CACHE_DURATION}s)")
+    # Always cache the structure to mark fetch as complete (prevents infinite retries)
+    total_books = len(librivox_audiobooks) + sum(len(books) for books in archive_genre_audiobooks.values()) + sum(len(books) for books in archive_language_audiobooks.values())
+    
+    if fetch_successful or total_books > 0:
+        logger.info(f"CACHE SET: Storing fetched data in cache (key: {CACHE_KEY}, duration: {CACHE_DURATION}s, total_books: {total_books})")
         cache.set(CACHE_KEY, combined_data, CACHE_DURATION)
         return combined_data
     else:
-        logger.warning("FETCH UNSUCCESSFUL: No new data to cache")
-        return combined_data if any([librivox_audiobooks, archive_genre_audiobooks, archive_language_audiobooks]) else None
+        # Cache empty structure to prevent infinite retries, but with shorter TTL
+        logger.warning("FETCH UNSUCCESSFUL: Caching empty structure to prevent retry loops")
+        cache.set(CACHE_KEY, combined_data, 300)  # 5 min TTL for empty cache
+        return combined_data
 
 # ==========================================
 # SEARCH FUNCTIONALITY - FIXED
@@ -1093,8 +1142,19 @@ def home(request):
     """Enhanced home page with better data organization"""
     context = _get_full_context(request)
 
-    # Get cached audiobook data
-    audiobook_data = cache.get(CACHE_KEY)
+    audiobook_data = get_audiobook_cache()
+    if not audiobook_data:
+        logger.info('Home view: Cache is empty, starting background fetch')
+        ensure_background_fetch_started()
+        context["cache_loading"] = True
+    else:
+        librivox_count = len(audiobook_data.get("librivox_audiobooks", []))
+        archive_genre_count = sum(len(books) for books in audiobook_data.get("archive_genre_audiobooks", {}).values())
+        archive_lang_count = sum(len(books) for books in audiobook_data.get("archive_language_audiobooks", {}).values())
+        logger.info('Home view: Cache populated with %d LibriVox, %d archive genre, %d archive language books',
+                   librivox_count, archive_genre_count, archive_lang_count)
+        context["cache_loading"] = False
+    
     librivox_audiobooks = []
     archive_genre_audiobooks = defaultdict(list)
     context["error_message"] = None
@@ -1238,34 +1298,33 @@ def home(request):
                     archive_genre_audiobooks[book.genre].insert(0, book_dict)
 
         except Exception as e:
-            logger.error(f"Error fetching platform audiobooks: {e}", exc_info=True)
-
-        # Get creator audiobooks
-        try:
-            creator_books = Audiobook.objects.filter(
-                status='PUBLISHED',
-                creator__isnull=False,
-                language__iexact='English'
-            ).select_related('creator').order_by('-publish_date')[:12]
-
-            context["creator_audiobooks"] = list(creator_books)
-        except Exception as e:
-            logger.error(f"Error fetching creator audiobooks: {e}", exc_info=True)
-            context["creator_audiobooks"] = []
+            logger.error("Error fetching platform audiobooks: %s", e, exc_info=True)
     else:
-        context["error_message"] = "No audiobooks are currently available. The platform content is being updated."
         logger.warning("Audiobook data cache was empty")
+
+    # Creator audiobooks (DB): always load so Featured Creations can show when cache is empty
+    try:
+        creator_books = Audiobook.objects.filter(
+            status='PUBLISHED',
+            creator__isnull=False,
+            language__iexact='English'
+        ).select_related('creator').order_by('-publish_date')[:12]
+        context["creator_audiobooks"] = list(creator_books)
+    except Exception as e:
+        logger.error("Error fetching creator audiobooks: %s", e, exc_info=True)
         context["creator_audiobooks"] = []
 
     context["librivox_audiobooks"] = librivox_audiobooks
     context["archive_genre_audiobooks"] = dict(archive_genre_audiobooks)
 
-    # Check if any content is available
-    if (not context.get("creator_audiobooks") and
-        not context.get("librivox_audiobooks") and
-        not context.get("archive_genre_audiobooks") and
-        not context.get("error_message")):
+    logger.debug('Home view context: cache_loading=%s, creator_count=%d, librivox_count=%d, archive_genre_count=%d',
+                context.get("cache_loading"), len(context.get("creator_audiobooks", [])),
+                len(librivox_audiobooks), len(archive_genre_audiobooks))
+
+    if (not context.get("cache_loading") and not context.get("creator_audiobooks") and
+            not context.get("librivox_audiobooks") and not context.get("archive_genre_audiobooks")):
         context["error_message"] = "No English audiobooks are currently available."
+        logger.warning('Home view: No audiobooks available (cache_loading=%s)', context.get("cache_loading"))
 
     return render(request, "audiobooks/English/English_Home.html", context)
 
@@ -1290,7 +1349,9 @@ def audiobook_detail(request, audiobook_slug):
 
         # Handle external audiobooks
         if not audiobook_obj.is_creator_book:
-            external_data = cache.get(CACHE_KEY)
+            external_data = get_audiobook_cache()
+            if not external_data:
+                ensure_background_fetch_started()
             if external_data:
                 found_external_book_dict = _find_external_book(external_data, audiobook_slug)
 
@@ -1528,8 +1589,9 @@ def _sync_external_chapters(audiobook_obj, external_book_dict):
 
 def _create_from_external_data(audiobook_slug):
     """Create audiobook from external data if not found in database"""
-    external_data = cache.get(CACHE_KEY)
+    external_data = get_audiobook_cache()
     if not external_data:
+        ensure_background_fetch_started()
         return None
 
     found_external_book_dict = _find_external_book(external_data, audiobook_slug)
@@ -1629,7 +1691,7 @@ def _get_recommendations(audiobook_obj, max_count=5):
 
     # Add external recommendations if needed
     if len(recommended_audiobooks) < max_count:
-        external_data = cache.get(CACHE_KEY)
+        external_data = get_audiobook_cache()
         if external_data:
             potential_external_recs = []
 
@@ -1748,8 +1810,13 @@ def _render_genre_or_language_page(request, page_type, display_name, template_na
 
     processed_external_books = []
 
-    # Get external audiobook data
-    external_data = cache.get(CACHE_KEY)
+    external_data = get_audiobook_cache()
+    if not external_data:
+        ensure_background_fetch_started()
+        context["cache_loading"] = True
+    else:
+        context["cache_loading"] = False
+
     cached_books = []
 
     if external_data:
@@ -1893,7 +1960,8 @@ def _render_genre_or_language_page(request, page_type, display_name, template_na
         context["creator_audiobooks"] = []
 
     # Set error message if no content
-    if not context.get("creator_audiobooks") and not processed_external_books:
+    if (not context.get("cache_loading") and not context.get("creator_audiobooks") and
+            not processed_external_books):
         context["error_message"] = f"فی الحال '{display_name}' کے لیے کوئی آڈیو کتابیں دستیاب نہیں ہیں۔"
 
     return render(request, template_name, context)
@@ -2579,6 +2647,37 @@ def debug_external_audiobooks(request):
             'success': False,
             'error': str(e),
             'message': 'Error checking cache status'
+        }, status=500)
+
+
+@require_GET
+def check_cache_status(request):
+    """API endpoint to check if audiobook cache is populated"""
+    try:
+        audiobook_data = cache.get(CACHE_KEY)
+        if audiobook_data:
+            librivox_count = len(audiobook_data.get("librivox_audiobooks", []))
+            archive_genre_count = sum(len(books) for books in audiobook_data.get("archive_genre_audiobooks", {}).values())
+            archive_lang_count = sum(len(books) for books in audiobook_data.get("archive_language_audiobooks", {}).values())
+            total_count = librivox_count + archive_genre_count + archive_lang_count
+            
+            return JsonResponse({
+                'cache_populated': True,
+                'total_audiobooks': total_count,
+                'librivox_count': librivox_count,
+                'archive_genre_count': archive_genre_count,
+                'archive_language_count': archive_lang_count
+            })
+        else:
+            return JsonResponse({
+                'cache_populated': False,
+                'total_audiobooks': 0
+            })
+    except Exception as e:
+        logger.error(f"Error checking cache status: {e}", exc_info=True)
+        return JsonResponse({
+            'cache_populated': False,
+            'error': str(e)
         }, status=500)
 
 

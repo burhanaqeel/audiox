@@ -62,6 +62,7 @@ urlpatterns = [
     path('', content_views.home, name='home'),
     path('search/', content_views.search_results_view, name='search_results'),
     path('get-filter-options/', content_views.get_filter_options, name='get_filter_options'),  # NEW: Filter options endpoint
+    path('api/cache-status/', content_views.check_cache_status, name='check_cache_status'),  # NEW: Cache status endpoint
     path("stream_audio/", content_views.stream_audio, name="stream_audio"),
     path("fetch_cover_image/", content_views.fetch_cover_image, name="fetch_cover_image"),
     path('audiobook/<slug:audiobook_slug>/', content_views.audiobook_detail, name='audiobook_detail'),
