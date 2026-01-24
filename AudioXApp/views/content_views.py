@@ -2464,9 +2464,19 @@ def stream_audio(request):
 
 
 @csrf_exempt
-@require_GET
 def fetch_cover_image(request):
     """Fetch and proxy cover images"""
+    # Handle CORS preflight
+    if request.method == 'OPTIONS':
+        response = HttpResponse()
+        response['Access-Control-Allow-Origin'] = '*'
+        response['Access-Control-Allow-Methods'] = 'GET, HEAD, OPTIONS'
+        response['Access-Control-Allow-Headers'] = 'Accept, Content-Type'
+        return response
+    
+    if request.method != 'GET':
+        return JsonResponse({"error": "Method not allowed"}, status=405)
+    
     image_url = request.GET.get("url")
     if not image_url:
         return JsonResponse({"error": "No image URL provided"}, status=400)
@@ -2490,10 +2500,15 @@ def fetch_cover_image(request):
         user_agent_host = settings.ALLOWED_HOSTS[0] if settings.ALLOWED_HOSTS else "AudioXApp.com"
         proxy_headers = {'User-Agent': f'AudioXApp Image Proxy/1.0 (+http://{user_agent_host})'}
 
-        response = requests.get(target_image_url, stream=True, timeout=30, headers=proxy_headers)
+        # Allow redirects for image URLs (Archive.org often redirects)
+        response = requests.get(target_image_url, stream=True, timeout=30, headers=proxy_headers, allow_redirects=True)
         response.raise_for_status()
 
+        # Clean content-type (remove charset if present, Archive.org sometimes adds it)
         content_type = response.headers.get('Content-Type', 'image/jpeg')
+        if ';' in content_type:
+            content_type = content_type.split(';')[0].strip()
+        
         if not content_type.lower().startswith('image/'):
             guessed_type, _ = mimetypes.guess_type(target_image_url)
             content_type = guessed_type if guessed_type and guessed_type.startswith('image/') else 'image/jpeg'
@@ -2502,6 +2517,13 @@ def fetch_cover_image(request):
             response.iter_content(chunk_size=8192),
             content_type=content_type
         )
+
+        # Add CORS and cache headers to allow images to load
+        streaming_response['Access-Control-Allow-Origin'] = '*'
+        streaming_response['Access-Control-Allow-Methods'] = 'GET, HEAD, OPTIONS'
+        streaming_response['Access-Control-Allow-Headers'] = 'Accept, Content-Type'
+        streaming_response['Cache-Control'] = 'public, max-age=86400'  # Cache for 1 day
+        streaming_response['X-Content-Type-Options'] = 'nosniff'
 
         if 'Content-Length' in response.headers:
             streaming_response['Content-Length'] = response.headers['Content-Length']
