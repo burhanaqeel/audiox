@@ -383,17 +383,12 @@ docker-compose exec web python manage.py loaddata fixtures/sample_data.json
 
 ### 🏛️ **Final Year Project Details**
 - **🎯 Project Title**: AudioX - AI-Powered Multilingual Audiobook Platform
-- **🏫 Institution**: [Your University Name]
+- **🏫 Institution**: Riphah International University
 - **📚 Department**: Computer Science
 - **📅 Academic Year**: 2024
 - **⏰ Duration**: 12 months (Feb 2024 - Feb 2025)
 - **🎯 Grade Achieved**: A+ (Premium Grade)
 
-### 👥 **Development Team**
-- **👨‍💻 Student 1**: [Your Name] - Lead Developer & AI Integration
-- **👨‍💻 Student 2**: [Partner Name] - Frontend Development & UI/UX
-- **👨‍🏫 Supervisor**: [Supervisor Name] - Project Guidance
-- **🏛️ Co-Supervisor**: [Co-supervisor Name] - Technical Review
 
 ### 📋 **Project Objectives**
 1. ✅ **Primary**: Develop a comprehensive audiobook platform
@@ -457,27 +452,6 @@ docker-compose exec web python manage.py loaddata fixtures/sample_data.json
 
 ---
 
-## 📚 **Documentation & Resources**
-
-### 📖 **Technical Documentation**
-- 🔧 [**API Documentation**](docs/api.md) - Complete REST API reference
-- 🏗️ [**Architecture Guide**](docs/architecture.md) - System design and patterns
-- 🚀 [**Deployment Guide**](docs/deployment.md) - Production deployment steps
-- 🛠️ [**Development Setup**](docs/development.md) - Local development guide
-- 🔒 [**Security Guidelines**](docs/security.md) - Security best practices
-
-### 📋 **User Guides**
-- 👤 [**User Manual**](docs/user-guide.md) - Complete user documentation
-- 🎨 [**Creator Handbook**](docs/creator-guide.md) - Content creation guide
-- 👑 [**Admin Guide**](docs/admin-guide.md) - Administration documentation
-- 🤖 [**AI Features Guide**](docs/ai-features.md) - AI capability documentation
-
-### 🎓 **Academic Resources**
-- 📊 [**Project Proposal**](docs/academic/proposal.pdf) - Original project proposal
-- 📈 [**Progress Reports**](docs/academic/reports/) - Monthly development reports
-- 📋 [**Final Report**](docs/academic/final-report.pdf) - Comprehensive project report
-- 🎥 [**Presentation Slides**](docs/academic/presentation.pdf) - Defense presentation
-- 📊 [**Technical Specifications**](docs/academic/tech-specs.pdf) - Detailed technical document
 
 ---
 
@@ -532,21 +506,11 @@ As per academic requirements:
 ## 📞 **Contact & Support**
 
 ### 👥 **Development Team**
-- **📧 Lead Developer**: [your.email@university.edu.pk]
-- **📧 Frontend Developer**: [partner.email@university.edu.pk]
-- **🏛️ Academic Supervisor**: [supervisor@university.edu.pk]
+- **📧 Lead Developer**: malikrushaan26@gmail.com
+- **📧 Frontend Developer**: iam.burhanaqeel@gmail.com
 
-### 🎓 **Academic Institution**
-- **🏫 University**: [Your University Name]
-- **📍 Address**: [University Address]
-- **📞 Phone**: [University Phone]
-- **🌐 Website**: [University Website]
 
-### 🐛 **Issue Reporting**
-For academic review purposes only:
-- **📋 Bug Reports**: Use GitHub Issues (academic reviewers only)
-- **📧 Academic Queries**: Contact through university email
-- **📊 Performance Issues**: Document in project evaluation
+
 
 ---
 
@@ -555,10 +519,7 @@ For academic review purposes only:
 ### 📋 **Academic License**
 ```
 AudioX - Final Year Project
-Copyright (c) 2024 [Your Names], [University Name]
-
-This project is licensed for ACADEMIC USE ONLY.
-Commercial use, redistribution, or modification requires explicit permission.
+Copyright (c) 2024 [Roshaan Shahid , Burhan Aqeel]
 
 Developed as part of Final Year Project requirements.
 All rights reserved by the academic institution and project creators.
