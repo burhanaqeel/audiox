@@ -2,6 +2,8 @@
 
 An audiobook platform for English, Urdu, Punjabi and Sindhi. Listeners can stream, download, buy and review audiobooks. Creators can publish their own books, generate narration from text, and earn from sales. Built with Django, PostgreSQL, Redis, Celery and Channels.
 
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white) ![Django](https://img.shields.io/badge/Django-092E20?style=flat&logo=django&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat&logo=postgresql&logoColor=white) ![Redis](https://img.shields.io/badge/Redis-DC382D?style=flat&logo=redis&logoColor=white) ![Celery](https://img.shields.io/badge/Celery-37814A?style=flat&logo=celery&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white)
+
 AudioX was our final year project in Computer Science, built by a team of two:
 
 - [Roshaan Shahid](https://github.com/RoshaanShahid), lead developer
@@ -35,19 +37,7 @@ This repository holds the full project history. The original repository is [Rosh
 - Automatic moderation of new chapters: Celery transcribes the audio with Google Speech-to-Text, then checks it with Google Natural Language and a fuzzy-matched list of banned keywords
 - Content reports from listeners
 
-## Tech stack
-
-| Area | Tools |
-| --- | --- |
-| Backend | Python, Django, Django REST Framework, django-allauth |
-| Real time and background work | Django Channels, Daphne, Celery, Celery Beat, Redis |
-| Database | PostgreSQL |
-| Frontend | Django templates, Tailwind CSS, JavaScript |
-| AI and audio | Google Gemini, Google Cloud Speech-to-Text and Natural Language, edge-tts, Tesseract OCR, FFmpeg |
-| Payments | Stripe |
-| Deployment | Docker, Docker Compose |
-
-## Running it locally
+## Quick start
 
 You need Docker Desktop, or Docker Engine with the Compose plugin.
 
@@ -90,6 +80,18 @@ templates/           Page templates
 static/              Images, styles and scripts
 docker-compose.yml   PostgreSQL, Redis, web, Celery worker and Celery Beat
 ```
+
+## Built with
+
+| Area | Tools |
+| --- | --- |
+| Backend | Python, Django, Django REST Framework, django-allauth |
+| Real time and background work | Django Channels, Daphne, Celery, Celery Beat, Redis |
+| Database | PostgreSQL |
+| Frontend | Django templates, Tailwind CSS, JavaScript |
+| AI and audio | Google Gemini, Google Cloud Speech-to-Text and Natural Language, edge-tts, Tesseract OCR, FFmpeg |
+| Payments | Stripe |
+| Deployment | Docker, Docker Compose |
 
 ## License
 
