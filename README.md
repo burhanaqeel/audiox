@@ -21,6 +21,8 @@
 
 </div>
 
+> **About this repository.** AudioX was built as a two-person final year project by [Burhan Aqeel](https://github.com/burhanaqeel) and [Roshaan Shahid](https://github.com/RoshaanShahid). This is Burhan's copy of the project, with its full commit history. The original repository is [RoshaanShahid/AudioX](https://github.com/RoshaanShahid/AudioX).
+
 ---
 
 ## 🌟 **Project Overview**
@@ -506,8 +508,8 @@ As per academic requirements:
 ## 📞 **Contact & Support**
 
 ### 👥 **Development Team**
-- **📧 Lead Developer**: malikrushaan26@gmail.com
-- **📧 Frontend Developer**: iam.burhanaqeel@gmail.com
+- **Lead Developer:** [Roshaan Shahid](https://github.com/RoshaanShahid)
+- **Frontend Developer:** [Burhan Aqeel](https://github.com/burhanaqeel)
 
 
 
