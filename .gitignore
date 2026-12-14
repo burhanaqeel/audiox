@@ -5,6 +5,7 @@
 #  This includes .env files and service account keys.
 # =============================================================================
 .env*
+!.env.example
 audiox-auth-e32bbe6bfa04.json
 
 
