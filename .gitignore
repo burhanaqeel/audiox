@@ -119,9 +119,6 @@ yarn-error.log*
 # PyCharm
 .idea/
 
-# Cursor AI Editor
-.cursorignore
-
 # Sublime Text
 *.sublime-project
 *.sublime-workspace
